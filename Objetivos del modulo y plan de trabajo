@@ -1,0 +1,75 @@
+Objetivo general.
+
+Diseñar e implementar un módulo integral de planificación, distribución y control financiero dentro del ecosistema AppSheet, 
+que tome los saldos netos consolidados y discriminados por medio de pago (Efectivo y Transferencia) provenientes del flujo de 
+caja, proteja la liquidez mínima operativa diaria del negocio y asigne automáticamente el excedente por orden estricto de 
+prioridad hacia bolsillos específicos (gastos fijos obligatorios, colchón de reposición de stock, gastos operativos diarios, 
+reserva de imprevistos y ahorro programado), manteniendo la trazabilidad en tiempo real del saldo disponible por rubro, 
+el avance frente a las metas mensuales y el saldo estimado en cuentas digitales (Nequi).
+
+Objetivos especīficos del modulo
+
+1. Proteger la liquidez operativa mínima y el depósito en efectivo: asegurar que, antes de repartir cualquier peso, 
+se reserve el monto neto mínimo necesario para operar al día siguiente y el depósito fijo en efectivo (para operación 
+y respaldo del arriendo), evitando que la distribución desfinancie el negocio en días flojos.
+
+2.Distribuir el saldo disponible por orden estricto de prioridad y tope pendiente: asignar el dinero distribuible de 
+forma escalonada (en cascada) llenando cada rubro hasta su cupo/meta pendiente sin excederlo ni repartir dinero inexistente:
+
+2.1 Gastos fijos obligatorios: Arriendo (prioridad máxima mensual), Energía y Internet.
+2.2 Reposición de stock: construir un colchón/asignación semanal y mensual de reposición 
+(independiente de que la compra física se ejecute o no según la rotación del inventario).
+2.3 Gastos operativos diarios: cubrir rubros operativos puntuales como combustible, 
+alimentación del personal o gastos menores.
+2.4 Reservas y ahorro: alimentar la Reserva de Imprevistos y el Ahorro Programado con 
+lo que reste tras cubrir prioridades superiores.
+
+3. Calcular y conciliar el saldo estimado en Nequi: estimar automáticamente el dinero disponible por transferencia 
+(Ingresos_Transferencia - Egresos_Transferencia provenientes de las tablas de flujo ya persistidas) y permitir un 
+ajuste/conciliación manual cuando revises la app real de Nequi.
+
+4. Controlar el ciclo de asignación vs. ejecución real por bolsillo: registrar tanto lo asignado a cada rubro por 
+fecha y período (YYYY_MM) como los pagos/salidas reales realizados desde cada bolsillo 
+(Asignado - Ejecutado = Disponible en Bolsillo), manteniendo intacto el historial del flujo de caja.
+
+5. Visualizar el estado diario y mensual en un Dashboard interactivo: presentar en una sola vista de tablero el saldo 
+disponible para repartir, el avance de cada rubro frente a su meta mensual, la separación entre efectivo y Nequi, y la 
+trazabilidad de lo asignado y pagado por fecha y mes.
+
+6. Documentar el módulo en el repositorio de forma progresiva: registrar la estructura de tablas, columnas, reglas de 
+distribución y acciones de este módulo a medida que se construyan, dejando la base lista para integrarla al repositorio.
+
+Plan de trabajo propuesto.
+
+Fase 1. Definir parámetros y metas mensuales por rubro	
+Nueva pestaña Presupuesto_Mensual o Rubros_Financieros +
+Data > Tables	Crea los registros de rubros con su Prioridad, Tipo (Fijo Obligatorio, Reposición Stock, Operativo Diario, 
+Reserva/Ahorro), Meta_Mensual y los pisos mínimos (Colchon_Operacion_Dia y Deposito_Efectivo_Fijo).
+
+Fase 2 
+Definir el cálculo de saldo distribuible y saldo Nequi	
+Columnas / reglas de cálculo del módulo financiero	
+Establece la fórmula que separa primero el piso operativo/efectivo del saldo neto del día y calcula el saldo estimado 
+en Nequi (Entradas Transferencia - Salidas Transferencia + ajuste manual).
+
+Fase 3
+
+Crear el registro de distribución diaria/mensual	Nueva pestaña Distribucion_Financiera + 
+Data > Tables	Guarda por fecha y período (YYYY_MM) el saldo neto evaluado, el monto distribuible y cuánto se asigna a 
+cada rubro según su prioridad y faltante.
+
+Fase 4
+
+Crear el registro de pagos/salidas por bolsillo	Nueva pestaña Ejecucion_Bolsillos + 
+Data > Tables	Registra cada pago real hecho desde un bolsillo (arriendo, servicios, compras/reposición,
+gastos operativos, imprevistos o ahorro) para calcular el saldo real disponible de cada sobre.
+
+Fase 5
+
+ Armar y validar el Dashboard y documentar en el repoUX > Views (Dashboard) + 
+archivo de documentación del móduloUne las vistas de KPIs, bolsillos por prioridad, gráficos y pagos en un Dashboard,
+pruébalo con un día de saldo bajo y uno de saldo alto, y vuelca la especificación al repo.
+
+Verificación: Cada objetivo específico queda cubierto por una pieza concreta del diseño (reglas de piso y cascada, 
+estimación de Nequi, tablas de asignación y ejecución, y vista de Dashboard) sin mezclar responsabilidades ni alterar
+los cierres ya validados del flujo de caja.

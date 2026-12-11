@@ -1,8 +1,0 @@
-Objetivo general.
-
-Diseñar e implementar un módulo integral de planificación, distribución y control financiero dentro del ecosistema AppSheet, 
-que tome los saldos netos consolidados y discriminados por medio de pago (Efectivo y Transferencia) provenientes del flujo de 
-caja, proteja la liquidez mínima operativa diaria del negocio y asigne automáticamente el excedente por orden estricto de 
-prioridad hacia bolsillos específicos (gastos fijos obligatorios, colchón de reposición de stock, gastos operativos diarios, 
-reserva de imprevistos y ahorro programado), manteniendo la trazabilidad en tiempo real del saldo disponible por rubro, 
-el avance frente a las metas mensuales y el saldo estimado en cuentas digitales (Nequi).
