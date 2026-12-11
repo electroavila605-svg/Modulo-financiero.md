@@ -1,0 +1,78 @@
+Tabla 1 = Rubros_Financieros
+Funcion de la tabla: (Catálogo maestro de bolsillos, prioridades y metas)
+
+Estrucutra: 
+Id_Rubro	Nombre_Rubro	Categoria	Prioridad	Frecuencia	Meta_Mensual	Cuota_Sugerida	Canal_Preferido	Aplica_Rollover	Activo
+
+Explicacion de cada columna
+
+| Columna | Tipo AppSheet | Key / Label | Descripción / Regla |
+| :--- | :--- | :--- | :--- |
+| `Id_Rubro` | `Text` | **Key** | Identificador único (`UNIQUEID()` o código fijo ej. `RUB-01`). |
+| `Nombre_Rubro` | `Text` | **Label** | Ej: `Arriendo`, `Energía`, `Internet`, `Reposición Stock`, `Operativos Diarios`, `Reserva Imprevistos`, `Ahorro Programado`. |
+| `Categoria` | `Enum` | No | Valores: `Fijo Obligatorio`, `Reposición Stock`, `Operativo Diario`, `Reserva / Ahorro`. |
+| `Prioridad` | `Number` | No |`Alta` `Media` `Baja`. |
+| `Frecuencia` | `Enum` | No | Valores: `Diario`, `Semanal`,`Quincenal`, `Mensual`. |
+| `Meta_Mensual` | `Price` | No | Tope o meta objetivo a cubrir en el mes. |
+| `Cuota_Sugerida` | `Price` | No | Cuota base diaria o semanal de referencia (útil para colchón de stock u operativos). |
+| `Canal_Preferido` | `Enum` | No | Valores: `Efectivo`, `Bolsillo Nequi`, `Mixto`. |
+| `Aplica_Rollover` | `Yes/No` | No | `TRUE` si el saldo no gastado pasa al mes siguiente (ej. `Reposición Stock`, `Imprevistos`, `Ahorro`). |
+| `Activo` | `Yes/No` | No | `TRUE` para incluir el rubro en la distribución vigente. |
+
+Propuesta de Catálogo Inicial de Rubros (`Rubros_Financieros`)
+
+| Id_Rubro | Nombre_Rubro | Categoria | Prioridad | Frecuencia | Meta_Mensual (Ref.) | Cuota_Sugerida (Ref.) | Canal_Preferido | Aplica_Rollover | Activo |
+| :--- | :--- | :--- | :---: | :--- | :---: | :---: | :--- | :---: | :---: |
+| `RUB-01` | Arriendo del local | `Fijo Obligatorio` | `1` | `Mensual` | `1500000` | `50000` | `Efectivo` | `FALSE` | `TRUE` |
+| `RUB-02` | Servicio de energía | `Fijo Obligatorio` | `2` | `Mensual` | `400000` | `13500` | `Mixto` | `FALSE` | `TRUE` |
+| `RUB-03` | Servicio de internet | `Fijo Obligatorio` | `3` | `Mensual` | `120000` | `4000` | `Nequi` | `FALSE` | `TRUE` |
+| `RUB-04` | Reposición de stock | `Reposición Stock` | `4` | `Semanal` | `2000000` | `500000` | `Mixto` | `TRUE` | `TRUE` |
+| `RUB-05` | Gastos operativos diarios | `Operativo Diario` | `5` | `Diario` | `600000` | `25000` | `Efectivo` | `FALSE` | `TRUE` |
+| `RUB-06` | Reserva de imprevistos | `Reserva / Ahorro` | `6` | `Mensual` | `500000` | `20000` | `Mixto` | `TRUE` | `TRUE` |
+| `RUB-07` | Ahorro programado | `Reserva / Ahorro` | `7` | `Mensual` | `500000` | `20000` | `Nequi` | `TRUE` | `TRUE` |
+
+### Notas de diseño sobre los rubros
+* **Gastos fijos obligatorios (`RUB-01` a `RUB-03`):** tienen prioridad máxima para cubrirse mes a mes sin contratiempos.
+* **Reposición de stock (`RUB-04`):** separa fondos de forma periódica/semanal con `Aplica_Rollover = TRUE` para armar colchón de reposición, complementando la señal de rotación del inventario cuando toque comprar.
+* **Operativos diarios (`RUB-05`):** cubren combustible, alimentación del personal o gastos puntuales de jornada.
+* **Imprevistos y ahorro programado (`RUB-06` y `RUB-07`):** reciben excedentes tras cubrir las prioridades superiores y conservan saldo acumulado (`Aplica_Rollover = TRUE`).
+
+
+Tabla 2: Asignaciones_Financieras 
+Función de la tabla (Reparto diario/periódico desde el saldo neto hacia cada bolsillo)
+
+Estructura: 
+Id_Asignacion	Fecha	Periodo	Id_Flujo_de_Caja	Id_Rubro	Saldo_Neto_Evaluado	Colchon_Protegido	Monto_Distribuible	Monto_Asignado	Canal_Origen	Observacion
+
+Orden | Columna | Tipo AppSheet | Key / Label | Initial Value | App Formula | Configuración y Reglas |
+| :---: | :--- | :--- | :---: | :--- | :--- | :--- |
+| `1` | `Id_Asignacion` | `Text` | **Key** | `UNIQUEID()` | *(Vacío)* | Identificador único irrepetible por cada fila de asignación. Nunca debe usar `App formula` por ser `Key`. |
+| `2` | `Fecha` | `Date` | **Label** | `TODAY()` | *(Vacío)* | Fecha en la que se ejecuta y persiste el reparto financiero. |
+| `3` | `Periodo` | `Text` | No | *(Vacío)* | `TEXT([Fecha], "YYYY_MM")` | Agrupador mensual automático para consolidar metas y acumulados del mes. |
+| `4` | `Id_Flujo_de_Caja` | `Ref` | No | *(Vacío)* | *(Vacío)* | **Source table:** `Flujo_Caja_Total`. Enlaza la asignación con el cierre diario de caja origen (opcional para ajustes manuales). |
+| `5` | `Id_Rubro` | `Ref` | No | *(Vacío)* | *(Vacío)* | **Source table:** `Rubros_Financieros`. **Valid If:** `SELECT(Rubros_Financieros[Id_Rubro], [Activo] = TRUE)`. |
+| `6` | `Saldo_Neto_Evaluado` | `Price` | No | `0` | *(Vacío)* | Saldo neto del cierre de caja tomado como punto de partida antes de descontar reservas operativas. |
+| `7` | `Colchon_Protegido` | `Price` | No | `0` | *(Vacío)* | Monto mínimo operativo y efectivo fijo que queda protegido en caja y no entra en distribución. |
+| `8` | `Monto_Distribuible` | `Price` | No | *(Vacío)* | `MAX(0, [Saldo_Neto_Evaluado] - [Colchon_Protegido])` | Excedente real disponible para repartir en cascada entre los rubros activos. |
+| `9` | `Monto_Asignado` | `Price` | No | `0` | *(Vacío)* | Valor efectivo asignado a `Id_Rubro` según su nivel de prioridad (`Alta`, `Media`, `Baja`) y faltante de meta. |
+| `10` | `Canal_Origen` | `Enum` | No | `[Id_Rubro].[Canal_Preferido]` | *(Vacío)* | Valores permitidos: `Efectivo`, `Nequi`. Sugiere por defecto el canal configurado en el rubro maestro mediante dereferencia. |
+| `11` | `Observacion` | `LongText` | No | *(Vacío)* | *(Vacío)* | Notas operativas, justificación de reparto extraordinario o referencia del cierre. |
+Tabla 3: Ejecución_Bolsillos (Pagos y Salidas Reales por Bolsillo)
+
+Funcion de la tabla:
+Registra los pagos reales realizados con cargo a un bolsillo para calcular `Asignado - Pagado = Saldo Disponible`.
+
+Estructura:
+
+Id_Ejecucion	Fecha	Periodo	Id_Rubro	Concepto	Monto_Pagado	Medio_Pago	Soporte_Ref
+
+Columna | Tipo AppSheet | Key / Label | Descripción / Regla |
+| :--- | :--- | :--- | :--- |
+| `Id_Ejecucion` | `Text` | **Key** | Identificador único (`UNIQUEID()`). |
+| `Fecha` | `Date` | No | Fecha del pago real (`TODAY()`). |
+| `Periodo` | `Text` | No | Período `YYYY_MM` (`TEXT([Fecha], "YYYY_MM")`). |
+| `Id_Rubro` | `Ref` | No | Referencia a `Rubros_Financieros` del bolsillo que cubre el gasto. |
+| `Concepto` | `Text` | **Label** | Descripción del pago (ej. `Pago arriendo mes`, `Factura energía`, `Compra reposición`). |
+| `Monto_Pagado` | `Price` | No | Valor descontado del bolsillo. |
+| `Medio_Pago` | `Enum` | No | Valores: `Efectivo`, `Nequi`. |
+| `Soporte_Ref` | `Text` | No | Número de recibo, transferencia o `Id_Compra` asociado. |
