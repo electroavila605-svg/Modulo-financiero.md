@@ -1,0 +1,15 @@
+Entradas (Inputs del Flujo de Caja)	
+Datos persistidos desde Flujo_Caja_Ingresos, Flujo_Caja_Egresos y Flujo_Caja_Total (totales consolidados y desglose por 
+Efectivo y Transferencia).
+
+Reglas de Distribución
+1) Reserva de base operativa diaria y depósito fijo en efectivo; 
+2) Cobertura obligatoria de gastos fijos mensuales (Arriendo, Energía, Internet); 
+3) Colchón semanal/mensual para Reposición de Stock; 
+4) Gastos Operativos Diarios, Reserva de Imprevistos y Ahorro Programado.
+
+4. Salidas (Outputs del Módulo)
+
+Dashboard interactivo por día y por mes con KPIs de liquidez (Efectivo protegido vs. Saldo Nequi estimado), 
+estado de cobertura por bolsillo, registro de ejecución/pagos contra cada sobre y respaldo histórico persistido 
+en Google Sheets.
