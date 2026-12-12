@@ -3,10 +3,11 @@ Datos persistidos desde Flujo_Caja_Ingresos, Flujo_Caja_Egresos y Flujo_Caja_Tot
 Efectivo y Transferencia).
 
 Reglas de Distribución
+Gastos Operativos Diarios, Reserva de Imprevistos y Ahorro Programado.
 1) Reserva de base operativa diaria y depósito fijo en efectivo; 
 2) Cobertura obligatoria de gastos fijos mensuales (Arriendo, Energía, Internet); 
 3) Colchón semanal/mensual para Reposición de Stock; 
-4) Gastos Operativos Diarios, Reserva de Imprevistos y Ahorro Programado.
+
 
 4. Salidas (Outputs del Módulo)
 
