@@ -1,0 +1,165 @@
+Configuracion de columnas 
+
+PARA LA TABLA ASIGNACIONES_FINANCIERAS
+
+Columna Id_Asignacion
+Type=text
+APP Formula:Vacio
+Initial Value:CONCATENATE(
+  "Asig_",
+  RIGHT(
+    CONCATENATE(
+      "000",
+      COUNT(Asignaciones_Financieras[Id_Asignacion]) + 1
+    ),
+    3
+  )
+)
+
+Fecha	
+Type = Date
+Inirial Value= Today
+App formula= Vacio
+
+Periodo	
+Type = text
+App Formula =([Fecha], "YYYY_MM")
+
+Id_Flujo_de_Caja	
+Type= Ref
+Source table= flujo de caja
+
+Id_Rubro
+Type= Ref
+Source Table = Rubros_financieros
+
+Saldo_Neto_Evaluado	
+Type = price
+App ForuMla= 
+ANY(
+  SELECT(
+    Flujo_Caja_Total[Saldo Neto Virtual],
+    [Fecha] = [_THISROW].[Fecha]
+  )
+)
+
+NOTA: SIN EL REF DEL ID FLUJO, EL SALDO NETO EVALUADO QUEDA EN CERO (0)
+
+Monto_Asignado	
+Type= Price
+App formula = vacio
+
+Canal_Origen	
+Type text 
+App Formula = vacio
+
+Observacion
+Type text App formula= vacio
+
+Saldo_disponible (columna virtual)
+Type = Price 
+App Formula =
+LOOKUP(
+  IF(ISBLANK([_THISROW].[Fecha]), TODAY(), [_THISROW].[Fecha]),
+  "Flujo_Caja_Total",
+  "FECHA",
+  "Saldo Neto Virtual"
+) -
+[Monto_Asignado]
+
+Faltante_Meta
+Type = Price
+App formula = ([Id_Rubro].[Meta_Mensual]-[Monto_Asignado])
+
+
+
+PARA LA TABLA RUBROS FINANCIEROS
+
+Id_Rubro	
+TYPE= TEXT
+APP FORMULA = 
+CONCATENATE(
+  "Rub_",
+  RIGHT(
+    CONCATENATE(
+      "000",
+      COUNT(Rubros_Financieros[Id_Rubro]) + 1
+    ),
+    3
+  )
+)
+
+Nombre_Rubro	
+TYPE = Text
+App Formula = vacio
+
+Categoria	
+TYPE = Enum
+App Formula = vacio
+
+Valores del enum=
+Fijo Obligatorio
+Reposicion de stock
+Operativo Diario
+Reserva
+Ahorro
+
+
+Prioridad	
+Typo = Enum
+Valores
+Alta
+Media 
+Baja
+
+Frecuencia	
+Type = Enum
+Valores
+Diario 
+Semanal
+Quincencal
+
+Meta_Mensual
+Type = Price
+App Formula = vacio
+Initial Value = vacio
+
+Cuota_Sugerida	
+Type = Price
+App Formula = vacio
+Initial Value = vacio
+
+Canal_Preferido	
+Type = Enum
+App Formula = vacio
+Initial Value = vacio
+Valores
+Efectivo
+Nequi
+
+Aplica_Rollover
+Type = Yes/No
+App Formula = vacio
+Initial Value = vacio
+Activo	
+
+Acciones
+Type = text
+App Formula = vacio
+Initial Value = vacio
+
+Propuesta inicial de rubros
+Id_Rubro	Nombre_Rubro	Categoria	Prioridad	Frecuencia	Meta_Mensual	Cuota_Sugerida	Canal_Preferido	Aplica_Rollover	Activo	Acciones
+RUB-01 |	Arriendo del local	| Fijo| Obligatorio	 | Alta	 | Mensual |	800000 |	26700 |	Efectivo |	FALSE |	TRUE	
+RUB-02 |	Servicio de energía |	Fijo  | Obligatorio |	Alta |	Mensual |	80000 |	2580 |	Mixto |	FALSE |	TRUE	
+RUB-03 |	Servicio de internet |	Fijo | Obligatorio |	Alta |	Mensual	| 80000 |	2580 |	Nequi	| FALSE |	TRUE	
+RUB-04 |	Reposición de stock	Reposición Stock |	Alta |	Semanal	| 2000000 |	64500 |	Mixto |	TRUE |	TRUE	
+RUB-05 |	Gastos operativos diarios	Operativo Diario |	Media	| Diario |	310000 |	31000 |	Efectivo |	FALSE |	TRUE	
+RUB-06 |	Reserva de imprevistos |	Reserva / Ahorro |	Media |	Mensual |	500000 |	20000 |	Mixto |	TRUE |	TRUE	
+RUB-07 |	Ahorro programado	Reserva / Ahorro | Baja |	Mensual |	500000 |	20000 |	Nequi |	TRUE	| TRUE	
+
+
+PARA LA TABLA EJECUCIÓN BOLSILLOS
+
+TODO ESTA POR DEFINIR
+
