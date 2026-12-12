@@ -57,6 +57,8 @@ Orden | Columna | Tipo AppSheet | Key / Label | Initial Value | App Formula | Co
 | `9` | `Monto_Asignado` | `Price` | No | `0` | *(Vacío)* | Valor efectivo asignado a `Id_Rubro` según su nivel de prioridad (`Alta`, `Media`, `Baja`) y faltante de meta. |
 | `10` | `Canal_Origen` | `Enum` | No | `[Id_Rubro].[Canal_Preferido]` | *(Vacío)* | Valores permitidos: `Efectivo`, `Nequi`. Sugiere por defecto el canal configurado en el rubro maestro mediante dereferencia. |
 | `11` | `Observacion` | `LongText` | No | *(Vacío)* | *(Vacío)* | Notas operativas, justificación de reparto extraordinario o referencia del cierre. |
+
+
 Tabla 3: Ejecución_Bolsillos (Pagos y Salidas Reales por Bolsillo)
 
 Funcion de la tabla:
